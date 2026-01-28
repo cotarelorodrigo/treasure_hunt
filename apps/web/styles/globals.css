@@ -1,0 +1,171 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --gold: #F4D03F;
+    --gold-dark: #D4AC0D;
+    --ocean: #1A3C5A;
+    --ocean-light: #2E6B8A;
+    --parchment: #C9A66B;
+    --parchment-light: #F5E6C8;
+    --pirate-black: #1C1C1C;
+  }
+
+  html {
+    @apply bg-ocean text-parchment-light;
+    image-rendering: pixelated;
+  }
+
+  body {
+    @apply font-silk antialiased;
+  }
+}
+
+@layer components {
+  /* Pixel Button Base */
+  .btn-pixel {
+    @apply relative px-6 py-3 font-pixel text-sm uppercase tracking-wider;
+    @apply border-4 border-pirate-black;
+    @apply transition-all duration-100;
+    @apply shadow-pixel;
+    @apply active:shadow-pixel-inset active:translate-x-1 active:translate-y-1;
+  }
+
+  .btn-pixel-gold {
+    @apply btn-pixel bg-gold text-pirate-black;
+    @apply hover:bg-gold-light hover:shadow-pixel-gold;
+  }
+
+  .btn-pixel-wood {
+    @apply btn-pixel bg-parchment text-pirate-black;
+    @apply hover:bg-parchment-light;
+  }
+
+  .btn-pixel:disabled {
+    @apply opacity-50 cursor-not-allowed;
+    @apply active:shadow-pixel active:translate-x-0 active:translate-y-0;
+    filter: grayscale(50%);
+  }
+
+  /* Pixel Card/Container */
+  .card-pixel {
+    @apply relative p-4 bg-parchment border-4 border-pirate-black;
+    @apply shadow-pixel;
+  }
+
+  .card-parchment {
+    @apply card-pixel bg-parchment-light;
+    background-image: url('/textures/parchment.png');
+    background-blend-mode: multiply;
+  }
+
+  /* Pixel Input */
+  .input-pixel {
+    @apply w-full px-4 py-2 bg-parchment-light;
+    @apply border-4 border-pirate-black;
+    @apply font-silk text-pirate-black;
+    @apply focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold;
+    @apply placeholder:text-parchment-dark placeholder:opacity-60;
+  }
+
+  /* Prize Pool Display */
+  .prize-pool {
+    @apply font-pixel text-gold text-4xl md:text-6xl;
+    @apply drop-shadow-[0_0_10px_rgba(244,208,63,0.5)];
+    text-shadow: 
+      2px 2px 0 var(--gold-dark),
+      4px 4px 0 var(--pirate-black);
+  }
+
+  /* Pixel Text Styles */
+  .text-pixel-shadow {
+    text-shadow: 2px 2px 0 var(--pirate-black);
+  }
+
+  .text-pixel-gold {
+    @apply text-gold;
+    text-shadow: 
+      2px 2px 0 var(--gold-dark),
+      4px 4px 0 var(--pirate-black);
+  }
+
+  /* Loading Spinner - Compass Style */
+  .loading-compass {
+    @apply w-8 h-8 border-4 border-gold border-t-transparent rounded-full;
+    @apply animate-spin;
+  }
+
+  /* Pixel Divider */
+  .divider-pixel {
+    @apply h-1 bg-pirate-black;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--pirate-black) 0px,
+      var(--pirate-black) 8px,
+      transparent 8px,
+      transparent 16px
+    );
+  }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    @apply fixed inset-0 bg-pirate-black/80 backdrop-blur-sm;
+    @apply flex items-center justify-center z-50;
+  }
+
+  /* Badge */
+  .badge-pixel {
+    @apply inline-block px-2 py-1 text-xs font-pixel;
+    @apply border-2 border-pirate-black shadow-pixel-sm;
+  }
+
+  .badge-success {
+    @apply badge-pixel bg-pirate-green text-white;
+  }
+
+  .badge-error {
+    @apply badge-pixel bg-pirate-red text-white;
+  }
+
+  .badge-warning {
+    @apply badge-pixel bg-gold text-pirate-black;
+  }
+}
+
+@layer utilities {
+  /* Pixel perfect borders */
+  .border-pixel {
+    border-style: solid;
+    border-width: 4px;
+    border-color: var(--pirate-black);
+  }
+
+  /* Glow effects */
+  .glow-gold {
+    box-shadow: 0 0 20px rgba(244, 208, 63, 0.5);
+  }
+
+  .glow-gold-intense {
+    box-shadow: 0 0 30px rgba(244, 208, 63, 0.8);
+  }
+
+  /* Pixelated rendering for images */
+  .pixelated {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}

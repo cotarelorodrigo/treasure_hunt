@@ -1,0 +1,15 @@
+# Foundry
+cache/
+out/
+
+# Libs
+lib/
+
+# Environment
+.env
+
+# Broadcast files
+broadcast/
+
+# Coverage
+lcov.info
