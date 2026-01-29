@@ -11,19 +11,24 @@ const config: Config = {
         // Primary colors
         gold: {
           DEFAULT: '#F4D03F',
-          dark: '#D4AC0D',
-          light: '#F9E076',
+          dark: '#C9A20E',
+          light: '#FCE788',
         },
         ocean: {
           DEFAULT: '#1A3C5A',
+          medium: '#234E73',
           light: '#2E6B8A',
           dark: '#0F2940',
         },
         parchment: {
           DEFAULT: '#C9A66B',
-          dark: '#8B6914',
+          dark: '#A07D4A',
           light: '#F5E6C8',
         },
+        shadow: {
+          dark: '#0E1E2E',
+        },
+        midnight: '#0A1420',
         // Secondary colors
         pirate: {
           red: '#C0392B',
@@ -44,7 +49,7 @@ const config: Config = {
       boxShadow: {
         'pixel': '4px 4px 0px 0px rgba(0, 0, 0, 1)',
         'pixel-sm': '2px 2px 0px 0px rgba(0, 0, 0, 1)',
-        'pixel-gold': '4px 4px 0px 0px #D4AC0D',
+        'pixel-gold': '4px 4px 0px 0px #C9A20E',
         'pixel-inset': 'inset 2px 2px 0px 0px rgba(0, 0, 0, 0.3)',
       },
       animation: {

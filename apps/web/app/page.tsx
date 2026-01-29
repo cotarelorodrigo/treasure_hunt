@@ -4,139 +4,278 @@ import { useAccount } from 'wagmi'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { PrizePool } from '@/components'
-import { Button } from '@/components/ui'
+import Image from 'next/image'
+import { useTreasureHunt } from '@/hooks'
+import { formatEth } from '@/lib/utils'
 
-export default function HomePage() {
-  const { isConnected } = useAccount()
+function PixelButton({
+  children,
+  onClick,
+  className = '',
+  size = 'md',
+}: {
+  children: React.ReactNode
+  onClick?: () => void
+  className?: string
+  size?: 'md' | 'lg'
+}) {
+  const dims =
+    size === 'lg'
+      ? { outer: 'h-[64px] w-[320px]', face: 'h-[60px] w-[316px] text-sm', shadow: 'h-[60px] w-[316px]' }
+      : { outer: 'h-[52px] w-[204px]', face: 'h-[48px] w-[200px] text-[11px]', shadow: 'h-[48px] w-[200px]' }
 
   return (
-    <main className="min-h-screen flex flex-col">
-      {/* Hero Section */}
-      <section className="flex-1 flex flex-col items-center justify-center px-4 py-20 relative overflow-hidden">
-        {/* Background effects */}
-        <div className="absolute inset-0 bg-gradient-to-b from-ocean-dark via-ocean to-ocean-light opacity-50" />
-        <div className="absolute inset-0 bg-[url('/textures/ocean.png')] opacity-10" />
+    <button
+      onClick={onClick}
+      className={`relative block ${dims.outer} ${className}`}
+    >
+      <div className={`absolute top-1 left-1 ${dims.shadow} bg-gold-dark`} />
+      <div
+        className={`absolute top-0 left-0 ${dims.face} bg-gold border-[3px] border-pirate-black flex items-center justify-center gap-2 font-pixel text-pirate-black transition-all duration-100 active:translate-x-1 active:translate-y-1`}
+      >
+        {children}
+      </div>
+    </button>
+  )
+}
 
-        {/* Content */}
-        <div className="relative z-10 max-w-2xl mx-auto text-center">
-          {/* Logo/Title */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-8"
-          >
-            <span className="text-6xl mb-4 block">🏴‍☠️</span>
-            <h1 className="font-pixel text-3xl md:text-5xl text-gold text-pixel-gold leading-relaxed">
-              TREASURE
-              <br />
-              HUNT
-            </h1>
-            <p className="font-silk text-parchment-light text-lg mt-4">
-              One treasure. One planet. One winner.
-            </p>
-          </motion.div>
-
-          {/* Prize Pool */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mb-12"
-          >
-            <PrizePool />
-          </motion.div>
-
-          {/* CTA */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="space-y-4"
-          >
-            {isConnected ? (
-              <Link href="/play">
-                <Button variant="gold" size="lg" className="min-w-[200px]">
-                  Start Hunting
-                </Button>
-              </Link>
-            ) : (
-              <ConnectButton.Custom>
-                {({ openConnectModal }) => (
-                  <Button variant="gold" size="lg" className="min-w-[200px]" onClick={openConnectModal}>
-                    Connect Wallet
-                  </Button>
-                )}
-              </ConnectButton.Custom>
-            )}
-
-            <p className="text-parchment/60 text-sm">
-              Connect your wallet to start searching
-            </p>
-          </motion.div>
+function NavBar() {
+  return (
+    <nav className="flex items-center justify-between w-full h-16 px-12 bg-shadow-dark/80">
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 border-2 border-gold-dark overflow-hidden pixelated">
+          <Image
+            src="/images/Icon-Chest.png"
+            alt="Treasure Hunt"
+            width={32}
+            height={32}
+            className="pixelated w-full h-full object-cover"
+          />
         </div>
-      </section>
+        <span className="font-pixel text-gold text-xs">TREASURE HUNT</span>
+      </div>
 
-      {/* How it works - Brief */}
-      <section className="bg-ocean-dark border-t-4 border-pirate-black py-16 px-4">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="font-pixel text-gold text-center text-lg mb-12">HOW IT WORKS</h2>
+      <div className="flex items-center gap-6">
+        <Link
+          href="/play"
+          className="font-pixel text-parchment-light text-[9px] hover:text-gold transition-colors"
+        >
+          GAME
+        </Link>
+        <Link
+          href="/leaderboard"
+          className="font-pixel text-parchment text-[9px] hover:text-gold transition-colors"
+        >
+          LEADERBOARD
+        </Link>
+        <Link
+          href="/how-to-play"
+          className="font-pixel text-parchment text-[9px] hover:text-gold transition-colors"
+        >
+          HOW TO PLAY
+        </Link>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: '🗺️',
-                title: 'Pick a Spot',
-                description: 'Choose any location on the world map where you think the treasure is hidden.',
-              },
-              {
-                icon: '📏',
-                title: 'Set Radius',
-                description: 'Select your search radius. Bigger radius = higher cost but better odds.',
-              },
-              {
-                icon: '💰',
-                title: 'Win or Grow',
-                description: "If treasure is in your radius, you win it all. If not, the prize pool grows.",
-              },
-            ].map((step, index) => (
-              <motion.div
-                key={step.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                viewport={{ once: true }}
-                className="text-center"
-              >
-                <span className="text-4xl block mb-4">{step.icon}</span>
-                <h3 className="font-pixel text-gold text-sm mb-2">{step.title}</h3>
-                <p className="text-parchment-light text-sm">{step.description}</p>
-              </motion.div>
-            ))}
+        <ConnectButton.Custom>
+          {({ account, chain, openAccountModal, openConnectModal, mounted }) => {
+            const ready = mounted
+            const connected = ready && account && chain
+
+            if (!connected) {
+              return (
+                <PixelButton onClick={openConnectModal} size="md">
+                  CONNECT WALLET
+                </PixelButton>
+              )
+            }
+
+            return (
+              <PixelButton onClick={openAccountModal} size="md">
+                {account.displayName}
+              </PixelButton>
+            )
+          }}
+        </ConnectButton.Custom>
+      </div>
+    </nav>
+  )
+}
+
+function HeroSection() {
+  const { prizePool } = useTreasureHunt()
+
+  return (
+    <section className="flex flex-col items-center gap-8 px-12 py-[60px] w-full">
+      {/* Hero Banner */}
+      <div className="w-full h-[320px] border-[3px] border-gold-dark overflow-hidden relative bg-gradient-to-b from-[#F4A828] via-[#2E8B57] to-[#1A3C5A]">
+        <div className="absolute inset-0 bg-[url('/images/Icon-Ship.png')] bg-center bg-no-repeat bg-[length:120px] opacity-30 pixelated" />
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-ocean to-transparent" />
+      </div>
+
+      {/* Title */}
+      <motion.h1
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="font-pixel text-gold text-5xl drop-shadow-[0_4px_20px_rgba(244,208,63,0.33)]"
+      >
+        TREASURE HUNT
+      </motion.h1>
+
+      {/* Subtitle */}
+      <p className="font-pixel text-parchment-light text-sm tracking-[3px]">
+        ON-CHAIN PIRATE ADVENTURE
+      </p>
+
+      {/* Prize Pool */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.2 }}
+        className="flex flex-col items-center gap-2"
+      >
+        <p className="font-pixel text-parchment text-[10px] tracking-[2px]">
+          CURRENT PRIZE POOL
+        </p>
+        <p className="font-pixel text-gold text-[56px] drop-shadow-[0_0_30px_rgba(244,208,63,0.27)]">
+          {prizePool ? `${formatEth(prizePool, 1)} ETH` : '12.5 ETH'}
+        </p>
+        <p className="font-silk text-parchment-light text-base">
+          ≈ $42,500 USD
+        </p>
+      </motion.div>
+
+      {/* CTA Button */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+      >
+        <ConnectButton.Custom>
+          {({ account, chain, openConnectModal, mounted }) => {
+            const ready = mounted
+            const connected = ready && account && chain
+
+            if (connected) {
+              return (
+                <Link href="/play">
+                  <PixelButton size="lg">START HUNTING</PixelButton>
+                </Link>
+              )
+            }
+
+            return (
+              <PixelButton onClick={openConnectModal} size="lg">
+                CONNECT WALLET
+              </PixelButton>
+            )
+          }}
+        </ConnectButton.Custom>
+      </motion.div>
+    </section>
+  )
+}
+
+function GlobalStats() {
+  return (
+    <section className="flex justify-around items-center w-full px-12 py-8 bg-shadow-dark">
+      {[
+        { value: '1,247', label: 'ROUNDS PLAYED' },
+        { value: '342', label: 'TREASURES FOUND' },
+        { value: '8.2 ETH', label: 'BIGGEST PRIZE' },
+      ].map((stat) => (
+        <div key={stat.label} className="flex flex-col items-center gap-2">
+          <span className="font-pixel text-gold text-2xl drop-shadow-[0_0_12px_rgba(244,208,63,0.27)]">
+            {stat.value}
+          </span>
+          <span className="font-pixel text-parchment text-[8px]">
+            {stat.label}
+          </span>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+function Features() {
+  const features = [
+    {
+      icon: '/images/Icon-Compass.png',
+      title: 'EXPLORE',
+      description:
+        'Search the map grid for\nhidden treasure locations\nacross the blockchain seas',
+    },
+    {
+      icon: '/images/Icon-Spyglass.png',
+      title: 'DISCOVER',
+      description:
+        'Use your spyglass to zoom\nin on coordinates and find\nthe buried treasure',
+    },
+    {
+      icon: '/images/Icon-Coin.png',
+      title: 'COLLECT',
+      description:
+        'Claim the entire prize pool\nwhen you find the treasure.\nWinner takes all!',
+    },
+  ]
+
+  return (
+    <section className="flex justify-center gap-8 w-full px-12 py-12">
+      {features.map((feature, i) => (
+        <motion.div
+          key={feature.title}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.1 }}
+          viewport={{ once: true }}
+          className="flex flex-col items-center gap-4 w-[320px] p-6 bg-shadow-dark border-2 border-gold-dark"
+        >
+          <div className="w-12 h-12 border-2 border-gold-dark overflow-hidden pixelated">
+            <Image
+              src={feature.icon}
+              alt={feature.title}
+              width={48}
+              height={48}
+              className="pixelated w-full h-full object-cover"
+            />
           </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-pirate-black py-6 px-4">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="font-pixel text-parchment/50 text-xs">
-            🏴‍☠️ TREASURE HUNT © 2024
+          <h3 className="font-pixel text-gold text-[11px]">{feature.title}</h3>
+          <p className="font-silk text-parchment-light text-xs leading-relaxed text-center whitespace-pre-line">
+            {feature.description}
           </p>
-          <div className="flex gap-6">
-            <a href="#" className="text-parchment/50 hover:text-gold text-sm transition-colors">
-              Twitter
-            </a>
-            <a href="#" className="text-parchment/50 hover:text-gold text-sm transition-colors">
-              Discord
-            </a>
-            <a href="#" className="text-parchment/50 hover:text-gold text-sm transition-colors">
-              Docs
-            </a>
-          </div>
-        </div>
-      </footer>
+        </motion.div>
+      ))}
+    </section>
+  )
+}
+
+function Footer() {
+  return (
+    <footer className="flex items-center justify-between w-full h-12 px-12 bg-midnight">
+      <span className="font-silk text-parchment-dark text-[10px]">
+        © 2025 TREASURE HUNT — ALL RIGHTS RESERVED
+      </span>
+      <div className="flex gap-4">
+        {['TWITTER', 'DISCORD', 'DOCS'].map((link) => (
+          <a
+            key={link}
+            href="#"
+            className="font-silk text-parchment text-[10px] hover:text-gold transition-colors"
+          >
+            {link}
+          </a>
+        ))}
+      </div>
+    </footer>
+  )
+}
+
+export default function HomePage() {
+  return (
+    <main className="min-h-screen flex flex-col bg-ocean">
+      <NavBar />
+      <HeroSection />
+      <GlobalStats />
+      <Features />
+      <Footer />
     </main>
   )
 }
