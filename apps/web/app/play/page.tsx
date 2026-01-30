@@ -1,7 +1,7 @@
 'use client'
 
 import { GameHeader } from '@/components/GameHeader'
-import { GameMap, SearchPanel, ConfirmSearchModal } from '@/components'
+import { GameMap, SearchPanel, ConfirmSearchModal, FailedResultModal, VictoryModal } from '@/components'
 
 export default function PlayPage() {
   return (
@@ -23,6 +23,8 @@ export default function PlayPage() {
 
       {/* Modals */}
       <ConfirmSearchModal />
+      <FailedResultModal />
+      <VictoryModal />
     </div>
   )
 }
