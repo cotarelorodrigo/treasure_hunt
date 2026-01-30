@@ -1,5 +1,6 @@
 export * from './Providers'
 export * from './Header'
+export * from './GameHeader'
 export * from './PrizePool'
 export * from './GameMap'
 export * from './SearchPanel'

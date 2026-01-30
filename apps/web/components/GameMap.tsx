@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState, useRef, useEffect } from 'react'
+import { useCallback, useState, useRef } from 'react'
 import Map, { Marker, NavigationControl, type MapRef, type MapMouseEvent } from 'react-map-gl'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore, RADIUS_CONFIG } from '@/lib/store'
@@ -9,9 +9,9 @@ import { formatCoordinates } from '@/lib/utils'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
-
-// Custom map style for pirate/treasure theme (you can customize this)
 const MAP_STYLE = 'mapbox://styles/mapbox/dark-v11'
+
+const COORD_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 
 export function GameMap() {
   const mapRef = useRef<MapRef>(null)
@@ -36,22 +36,22 @@ export function GameMap() {
     [setSelectedCoordinates]
   )
 
-  // Calculate radius in pixels for the visual indicator
   const getRadiusInPixels = useCallback(() => {
     if (!mapRef.current || !selectedCoordinates) return 0
     const radiusKm = RADIUS_CONFIG[selectedRadiusTier].km
     const map = mapRef.current.getMap()
     const zoom = map.getZoom()
-    // Approximate conversion (simplified)
-    const metersPerPixel = (40075016.686 * Math.cos((selectedCoordinates.latitude * Math.PI) / 180)) / Math.pow(2, zoom + 8)
+    const metersPerPixel =
+      (40075016.686 * Math.cos((selectedCoordinates.latitude * Math.PI) / 180)) /
+      Math.pow(2, zoom + 8)
     return (radiusKm * 1000) / metersPerPixel
   }, [selectedCoordinates, selectedRadiusTier])
 
   if (!MAPBOX_TOKEN) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-ocean-dark border-4 border-pirate-black">
+      <div className="w-full h-full flex items-center justify-center bg-midnight">
         <div className="text-center p-8">
-          <p className="font-pixel text-gold text-sm mb-4">⚠️ MAP NOT CONFIGURED</p>
+          <p className="font-pixel text-gold text-sm mb-4">MAP NOT CONFIGURED</p>
           <p className="text-parchment-light text-sm">
             Add NEXT_PUBLIC_MAPBOX_TOKEN to your .env.local file
           </p>
@@ -62,6 +62,11 @@ export function GameMap() {
 
   return (
     <div className="relative w-full h-full">
+      {/* Map title overlay */}
+      <div className="absolute top-4 left-5 z-10">
+        <span className="font-pixel text-gold text-[10px]">THE SEVEN SEAS</span>
+      </div>
+
       <Map
         ref={mapRef}
         {...viewState}
@@ -74,7 +79,7 @@ export function GameMap() {
         maxZoom={18}
         minZoom={1}
       >
-        <NavigationControl position="top-right" />
+        <NavigationControl position="top-right" showCompass={false} />
 
         {/* Selected location marker */}
         <AnimatePresence>
@@ -90,27 +95,25 @@ export function GameMap() {
                 exit={{ scale: 0, opacity: 0 }}
                 className="relative"
               >
-                {/* X marks the spot */}
-                <div className="font-pixel text-4xl text-pirate-red text-pixel-shadow animate-pulse">
-                  ✕
-                </div>
-                
-                {/* Radius indicator */}
+                {/* Radius circle */}
                 <div
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 
-                    border-2 border-dashed border-gold rounded-full opacity-50
-                    animate-pulse pointer-events-none"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2
+                    border-2 border-gold rounded-full bg-[#F4D03F15] pointer-events-none"
                   style={{
                     width: `${getRadiusInPixels() * 2}px`,
                     height: `${getRadiusInPixels() * 2}px`,
                   }}
                 />
+                {/* Pin marker */}
+                <div className="w-10 h-10 border-2 border-gold-dark bg-gold/30 flex items-center justify-center">
+                  <span className="font-pixel text-gold text-lg">✕</span>
+                </div>
               </motion.div>
             </Marker>
           )}
         </AnimatePresence>
 
-        {/* Previous attempts markers */}
+        {/* Previous attempts */}
         {playerAttempts.map((attempt, index) => (
           <Marker
             key={attempt.id}
@@ -119,31 +122,42 @@ export function GameMap() {
             anchor="center"
           >
             <div
-              className="w-3 h-3 bg-parchment/50 border border-pirate-black rounded-full"
+              className="w-3 h-3 bg-parchment/50 border border-gold-dark rounded-full"
               title={`Attempt ${index + 1}`}
             />
           </Marker>
         ))}
       </Map>
 
-      {/* Coordinates display */}
-      {selectedCoordinates && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="absolute bottom-4 left-4 bg-ocean-dark/90 border-2 border-gold px-3 py-2"
+      {/* Bottom coordinate axis labels */}
+      <div className="absolute bottom-2 left-16 right-4 flex justify-around z-10 pointer-events-none">
+        {COORD_LABELS.map((label) => (
+          <span key={label} className="font-pixel text-parchment-dark text-[8px]">
+            {label}
+          </span>
+        ))}
+      </div>
+
+      {/* Zoom controls (custom, bottom-left) */}
+      <div className="absolute bottom-8 left-5 flex flex-col gap-1 z-10">
+        <button
+          onClick={() => setViewState((v) => ({ ...v, zoom: Math.min(v.zoom + 1, 18) }))}
+          className="w-9 h-9 flex items-center justify-center bg-shadow-dark border-2 border-gold-dark hover:bg-shadow-dark/80"
         >
-          <p className="font-pixel text-gold text-xs">
-            {formatCoordinates(selectedCoordinates.latitude, selectedCoordinates.longitude)}
-          </p>
-        </motion.div>
-      )}
+          <span className="font-pixel text-gold text-sm">+</span>
+        </button>
+        <button
+          onClick={() => setViewState((v) => ({ ...v, zoom: Math.max(v.zoom - 1, 1) }))}
+          className="w-9 h-9 flex items-center justify-center bg-shadow-dark border-2 border-gold-dark hover:bg-shadow-dark/80"
+        >
+          <span className="font-pixel text-gold text-sm">-</span>
+        </button>
+      </div>
 
       {/* Instructions overlay */}
       {!selectedCoordinates && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="bg-ocean-dark/80 border-2 border-parchment px-6 py-4 text-center">
-            <p className="font-pixel text-gold text-sm mb-2">🗺️</p>
+          <div className="bg-shadow-dark/80 border-2 border-parchment px-6 py-4 text-center">
             <p className="text-parchment-light text-sm">Click anywhere to mark your search location</p>
           </div>
         </div>
