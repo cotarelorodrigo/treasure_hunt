@@ -72,11 +72,6 @@ contract TreasureHuntTest is Test {
         // New player starts with tier 0
         assertEq(game.getMaxUnlockedRadius(player1), 0);
         
-        // After 1 attempt, tier 1 unlocked
-        vm.prank(owner);
-        // Simulate attempts by directly setting (in real contract this would be via search)
-        // For this test, we'll do actual searches
-        
         bytes32 commitment = keccak256(abi.encodePacked(TREASURE_LAT, TREASURE_LNG, SALT));
         vm.prank(owner);
         game.startRound{value: 1 ether}(commitment);
