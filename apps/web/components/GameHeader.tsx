@@ -22,7 +22,7 @@ export function GameHeader() {
         <span className="text-2xl">💰</span>
         <span className="font-pixel text-parchment text-[8px]">PRIZE POOL:</span>
         <span className="font-pixel text-gold text-xs drop-shadow-[0_0_8px_rgba(244,208,63,0.27)]">
-          {prizePool ? `${formatEth(prizePool, 1)} ETH` : '12.5 ETH'}
+          {prizePool !== undefined ? `${formatEth(prizePool, 4)} ETH` : '...'}
         </span>
       </div>
 

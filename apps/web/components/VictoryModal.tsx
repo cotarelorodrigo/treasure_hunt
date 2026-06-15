@@ -21,7 +21,7 @@ export function VictoryModal() {
     setShowResultModal(false)
   }
 
-  const prizeDisplay = prizePool ? formatEth(prizePool, 1) : '12.5'
+  const prizeDisplay = prizePool !== undefined ? formatEth(prizePool, 4) : '...'
 
   return (
     <AnimatePresence>

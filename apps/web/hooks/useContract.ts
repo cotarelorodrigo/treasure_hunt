@@ -39,10 +39,18 @@ export function useTreasureHunt() {
     },
   })
 
+  // Read base cost
+  const { data: baseCost } = useReadContract({
+    address: contractAddress,
+    abi: TREASURE_HUNT_ABI,
+    functionName: 'baseCost',
+  })
+
   return {
     prizePool: prizePool as bigint | undefined,
     currentRound: currentRound as bigint | undefined,
     totalAttempts: totalAttempts as bigint | undefined,
+    baseCost: baseCost as bigint | undefined,
     refetchPrizePool,
     refetchTotalAttempts,
     contractAddress,
@@ -81,15 +89,18 @@ export function usePlayerData(address: `0x${string}` | undefined) {
   }
 }
 
-export function useRadiusCost(radiusTier: RadiusTier) {
+export function useRadiusCost(radiusTier: RadiusTier, player?: `0x${string}`) {
   const chainId = useChainId()
   const contractAddress = getContractAddress(chainId) as `0x${string}` | undefined
 
   const { data: cost } = useReadContract({
     address: contractAddress,
     abi: TREASURE_HUNT_ABI,
-    functionName: 'getRadiusCost',
-    args: [radiusTier],
+    functionName: 'getSearchCost',
+    args: player ? [player, radiusTier] : undefined,
+    query: {
+      enabled: !!player,
+    },
   })
 
   return cost as bigint | undefined

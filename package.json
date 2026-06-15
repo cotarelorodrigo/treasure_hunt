@@ -9,7 +9,7 @@
     "clean": "turbo clean && rm -rf node_modules",
     "contracts:build": "cd packages/contracts && forge build",
     "contracts:test": "cd packages/contracts && forge test",
-    "contracts:deploy:testnet": "cd packages/contracts && forge script script/Deploy.s.sol --rpc-url base-sepolia --broadcast --verify"
+    "contracts:deploy:testnet": "cd packages/contracts && forge script script/Deploy.s.sol --tc DeployTreasureHunt --rpc-url base_sepolia --broadcast --verify"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.0",

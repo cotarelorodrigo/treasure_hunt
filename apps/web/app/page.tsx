@@ -136,10 +136,10 @@ function HeroSection() {
           CURRENT PRIZE POOL
         </p>
         <p className="font-pixel text-gold text-[56px] drop-shadow-[0_0_30px_rgba(244,208,63,0.27)]">
-          {prizePool ? `${formatEth(prizePool, 1)} ETH` : '12.5 ETH'}
+          {prizePool !== undefined ? `${formatEth(prizePool, 4)} ETH` : '...'}
         </p>
         <p className="font-silk text-parchment-light text-base">
-          ≈ $42,500 USD
+          &nbsp;
         </p>
       </motion.div>
 
@@ -175,13 +175,16 @@ function HeroSection() {
 }
 
 function GlobalStats() {
+  const { currentRound, totalAttempts } = useTreasureHunt()
+
+  const stats = [
+    { value: currentRound ? currentRound.toString() : '—', label: 'ROUNDS PLAYED' },
+    { value: totalAttempts ? totalAttempts.toString() : '—', label: 'TOTAL SEARCHES' },
+  ]
+
   return (
     <section className="flex justify-around items-center w-full px-12 py-8 bg-shadow-dark">
-      {[
-        { value: '1,247', label: 'ROUNDS PLAYED' },
-        { value: '342', label: 'TREASURES FOUND' },
-        { value: '8.2 ETH', label: 'BIGGEST PRIZE' },
-      ].map((stat) => (
+      {stats.map((stat) => (
         <div key={stat.label} className="flex flex-col items-center gap-2">
           <span className="font-pixel text-gold text-2xl drop-shadow-[0_0_12px_rgba(244,208,63,0.27)]">
             {stat.value}

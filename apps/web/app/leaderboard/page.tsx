@@ -1,6 +1,7 @@
 'use client'
 
 import { Header } from '@/components'
+import { useTreasureHunt } from '@/hooks'
 
 // Mock data matching the pencil design
 const MOCK_LEADERS = [
@@ -13,14 +14,14 @@ const MOCK_LEADERS = [
   { rank: 7, name: '0xRum...Runner', wins: 5, earnings: '6.3 ETH', biggest: '2.1 ETH' },
 ]
 
-const STATS = [
-  { value: '1,247', label: 'TOTAL ROUNDS' },
-  { value: '87.3 ETH', label: 'TOTAL DISTRIBUTED' },
-  { value: '342', label: 'WINNERS' },
-  { value: '8.2 ETH', label: 'BIGGEST PRIZE' },
-]
-
 export default function LeaderboardPage() {
+  const { currentRound, totalAttempts } = useTreasureHunt()
+
+  const STATS = [
+    { value: currentRound ? currentRound.toString() : '—', label: 'TOTAL ROUNDS' },
+    { value: totalAttempts ? totalAttempts.toString() : '—', label: 'TOTAL SEARCHES' },
+  ]
+
   return (
     <div className="min-h-screen flex flex-col bg-[#0F2940]">
       <Header />

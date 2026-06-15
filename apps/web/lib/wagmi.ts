@@ -16,12 +16,13 @@ export const config = getDefaultConfig({
 // Contract addresses per chain
 export const CONTRACT_ADDRESSES = {
   [baseSepolia.id]: {
-    treasureHunt: '0x0000000000000000000000000000000000000000', // Deploy and update
+    treasureHunt: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS_BASE_SEPOLIA ||
+      '0x0000000000000000000000000000000000000000') as `0x${string}`,
   },
   [base.id]: {
-    treasureHunt: '0x0000000000000000000000000000000000000000', // Deploy and update
+    treasureHunt: '0x0000000000000000000000000000000000000000' as `0x${string}`,
   },
-} as const
+}
 
 // Get contract address for current chain
 export function getContractAddress(chainId: number) {

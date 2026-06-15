@@ -63,7 +63,7 @@ export function SearchPanel() {
           {designTiers.map(({ tier, label }) => {
             const isSelected = selectedRadiusTier === tier
             const isLocked = tier > maxUnlockedRadius
-            const tierCost = <RadiusCostDisplay tier={tier} />
+            const tierCost = <RadiusCostDisplay tier={tier} address={address} />
 
             return (
               <button
@@ -167,8 +167,8 @@ function CoordField({ label, value }: { label: string; value: string }) {
   )
 }
 
-function RadiusCostDisplay({ tier }: { tier: RadiusTier }) {
-  const cost = useRadiusCost(tier)
+function RadiusCostDisplay({ tier, address }: { tier: RadiusTier; address?: `0x${string}` }) {
+  const cost = useRadiusCost(tier, address)
   return <>{cost ? `${formatEth(cost, 2)} ETH` : '---'}</>
 }
 

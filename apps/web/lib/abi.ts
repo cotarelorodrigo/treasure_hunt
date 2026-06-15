@@ -1,51 +1,103 @@
-// This file will be auto-generated from Foundry build
-// For now, define the expected ABI structure
+// ABI for TreasureHunt contract (packages/contracts/src/TreasureHunt.sol)
 
 export const TREASURE_HUNT_ABI = [
-  // Read functions
+  // ============ Read functions ============
   {
     inputs: [],
     name: 'prizePool',
-    outputs: [{ type: 'uint256' }],
+    outputs: [{ name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'currentRound',
-    outputs: [{ type: 'uint256' }],
+    outputs: [{ name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'totalAttempts',
-    outputs: [{ type: 'uint256' }],
+    outputs: [{ name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [{ type: 'address' }],
+    inputs: [],
+    name: 'baseCost',
+    outputs: [{ name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'treasuryBalance',
+    outputs: [{ name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'treasureCommitment',
+    outputs: [{ name: '', type: 'bytes32' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ name: '', type: 'address' }],
     name: 'playerAttempts',
-    outputs: [{ type: 'uint256' }],
+    outputs: [{ name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [{ type: 'uint8' }],
-    name: 'getRadiusCost',
-    outputs: [{ type: 'uint256' }],
+    inputs: [{ name: '', type: 'address' }],
+    name: 'playerAttemptsThisRound',
+    outputs: [{ name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [{ type: 'address' }],
+    inputs: [
+      { name: 'player', type: 'address' },
+      { name: 'radiusTier', type: 'uint8' },
+    ],
+    name: 'getSearchCost',
+    outputs: [{ name: 'cost', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ name: 'player', type: 'address' }],
     name: 'getMaxUnlockedRadius',
-    outputs: [{ type: 'uint8' }],
+    outputs: [{ name: 'maxTier', type: 'uint8' }],
     stateMutability: 'view',
     type: 'function',
   },
-  // Write functions
+  {
+    inputs: [{ name: 'tier', type: 'uint8' }],
+    name: 'getRadiusKm',
+    outputs: [{ name: 'radius', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ name: '', type: 'uint256' }],
+    name: 'rounds',
+    outputs: [
+      { name: 'winner', type: 'address' },
+      { name: 'prize', type: 'uint256' },
+      { name: 'treasureLat', type: 'int256' },
+      { name: 'treasureLng', type: 'int256' },
+      { name: 'totalAttempts', type: 'uint256' },
+      { name: 'startTime', type: 'uint256' },
+      { name: 'endTime', type: 'uint256' },
+    ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  // ============ Write functions ============
   {
     inputs: [
       { name: 'latitude', type: 'int256' },
@@ -53,18 +105,30 @@ export const TREASURE_HUNT_ABI = [
       { name: 'radiusTier', type: 'uint8' },
     ],
     name: 'search',
-    outputs: [{ type: 'bool' }],
+    outputs: [{ name: 'found', type: 'bool' }],
     stateMutability: 'payable',
     type: 'function',
   },
-  // Events
+  // ============ Events ============
+  {
+    anonymous: false,
+    inputs: [
+      { indexed: true, name: 'round', type: 'uint256' },
+      { indexed: false, name: 'commitment', type: 'bytes32' },
+      { indexed: false, name: 'initialPrize', type: 'uint256' },
+    ],
+    name: 'RoundStarted',
+    type: 'event',
+  },
   {
     anonymous: false,
     inputs: [
       { indexed: true, name: 'player', type: 'address' },
+      { indexed: true, name: 'round', type: 'uint256' },
       { indexed: false, name: 'latitude', type: 'int256' },
       { indexed: false, name: 'longitude', type: 'int256' },
-      { indexed: false, name: 'radius', type: 'uint256' },
+      { indexed: false, name: 'radiusTier', type: 'uint8' },
+      { indexed: false, name: 'cost', type: 'uint256' },
       { indexed: false, name: 'found', type: 'bool' },
     ],
     name: 'SearchAttempt',
@@ -74,8 +138,10 @@ export const TREASURE_HUNT_ABI = [
     anonymous: false,
     inputs: [
       { indexed: true, name: 'winner', type: 'address' },
+      { indexed: true, name: 'round', type: 'uint256' },
       { indexed: false, name: 'prize', type: 'uint256' },
-      { indexed: false, name: 'round', type: 'uint256' },
+      { indexed: false, name: 'treasureLat', type: 'int256' },
+      { indexed: false, name: 'treasureLng', type: 'int256' },
     ],
     name: 'TreasureFound',
     type: 'event',
@@ -83,10 +149,11 @@ export const TREASURE_HUNT_ABI = [
   {
     anonymous: false,
     inputs: [
-      { indexed: false, name: 'round', type: 'uint256' },
-      { indexed: false, name: 'initialPrize', type: 'uint256' },
+      { indexed: true, name: 'round', type: 'uint256' },
+      { indexed: false, name: 'amount', type: 'uint256' },
+      { indexed: false, name: 'newTotal', type: 'uint256' },
     ],
-    name: 'NewRound',
+    name: 'PrizePoolIncreased',
     type: 'event',
   },
 ] as const
